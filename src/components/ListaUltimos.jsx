@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-export default function ListaUltimos({ historialLista, onAgregarNumero }) {
+export default function ListaUltimos({ historialLista, onAgregarNumero, onEliminarUltimo }) {
   const [inputNumero, setInputNumero] = useState('');
 
   const handleSubmit = (event) => {
@@ -37,7 +37,27 @@ export default function ListaUltimos({ historialLista, onAgregarNumero }) {
       </div>
 
       <div className="bingo-panel">
-        <p className="panel-title">Últimos números</p>
+        <div className="panel-header-row">
+          <p className="panel-title">Últimos números</p>
+          {historialLista.length > 0 ? (
+            <button
+              type="button"
+              className="button-delete"
+              onClick={onEliminarUltimo}
+              aria-label="Eliminar último número"
+              title="Eliminar último número"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+
         <div className="recent-numbers" aria-label="Últimos seis números cantados">
           {Array.from({ length: 6 }).map((_, index) => {
             const numero = historialLista[index];
@@ -54,7 +74,7 @@ export default function ListaUltimos({ historialLista, onAgregarNumero }) {
           })}
         </div>
 
-        <div className="history-list" aria-label="Historial de números cantados">
+        {/* <div className="history-list" aria-label="Historial de números cantados">
           {historialLista.length > 0 ? (
             historialLista.map((numero, index) => (
               <div key={index} className="history-item">
@@ -67,7 +87,7 @@ export default function ListaUltimos({ historialLista, onAgregarNumero }) {
               Aún no hay números cantados. Ingresa uno para comenzar el juego.
             </p>
           )}
-        </div>
+        </div> */}
       </div>
     </div>
   );
