@@ -20,6 +20,9 @@
 # production
 /build
 
+# Electron builds
+dist_electron/
+
 # misc
 .DS_Store
 *.pem
@@ -39,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# sqlite database
+bingo.db
