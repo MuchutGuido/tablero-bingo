@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-export default function ListaUltimos({ historialLista, onAgregarNumero, onEliminarUltimo }) {
+export default function ListaUltimos({ partidaId, historialLista, onAgregarNumero, onEliminarUltimo }) {
   const [inputNumero, setInputNumero] = useState('');
 
   const handleSubmit = (event) => {
@@ -14,7 +14,13 @@ export default function ListaUltimos({ historialLista, onAgregarNumero, onElimin
   };
 
   return (
+    
     <div className="bingo-sidebar">
+      <div className="status-row status-row--sidebar">
+        <span className="status-chip">Partida #{partidaId}</span>
+        <span className="status-chip">{historialLista.length} números cantados</span>
+      </div>
+
       <div className="bingo-panel input-card">
         <p className="panel-title">Agregar número</p>
         <form onSubmit={handleSubmit}>
@@ -58,8 +64,8 @@ export default function ListaUltimos({ historialLista, onAgregarNumero, onElimin
           ) : null}
         </div>
 
-        <div className="recent-numbers" aria-label="Últimos seis números cantados">
-          {Array.from({ length: 6 }).map((_, index) => {
+        <div className="recent-numbers" aria-label="Últimos siete números cantados">
+          {Array.from({ length: 7 }).map((_, index) => {
             const numero = historialLista[index];
             const esReciente = index === 0 && numero !== undefined;
 

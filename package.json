@@ -1,26 +1,65 @@
 {
   "name": "bingo-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
+  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "electron:prod": "npm run build && concurrently \"npm run start\" \"electron .\"",
+    "dist": "npm rebuild better-sqlite3 && npm run build && npx electron-rebuild -f -w better-sqlite3 && npx electron-builder --win",
+    "postinstall": "npm rebuild better-sqlite3",
+    "web:fix": "npm rebuild better-sqlite3 --build-from-source"
   },
   "dependencies": {
-    "better-sqlite3": "^12.11.1",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-hot-toast": "^2.6.0"
+    "react-hot-toast": "^2.6.0",
+    "better-sqlite3": "^12.11.1"
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^8.2.0",
+    "electron": "^26.4.0",
+    "electron-builder": "^24.7.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wait-on": "^7.0.1"
+  },
+  "build": {
+    "appId": "com.bingo.desktop",
+    "productName": "Bingo",
+    "files": [
+      "electron/**/*",
+      ".next/**/*",
+      "public/**/*",
+      "package.json",
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/bindings/**/*",
+      "node_modules/file-uri-to-path/**/*",
+      "node_modules/next/**/*",
+      "src/app/favicon.ico"
+    ],
+    "directories": {
+      "output": "dist_electron"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**/*"
+    ],
+    "win": {
+      "icon": "src/app/favicon.ico",
+      "target": [
+        "portable"
+      ]
+    }
   }
 }
