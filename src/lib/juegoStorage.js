@@ -1,1 +1,1 @@
-export { loadPersistedGameState, persistGameState } from './juegoStorage.mjs';
+export { loadPersistedGameState, persistGameState } from "./juegoStorage.mjs";

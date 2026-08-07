@@ -1,6 +1,6 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { loadPersistedGameState, persistGameState } from './juegoStorage.mjs';
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadPersistedGameState, persistGameState } from "./juegoStorage.mjs";
 
 function createStorage(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -17,9 +17,9 @@ function createStorage(initial = {}) {
   };
 }
 
-test('carga el estado guardado desde localStorage', () => {
+test("carga el estado guardado desde localStorage", () => {
   const storage = createStorage({
-    'bingo-game-state': JSON.stringify({
+    "bingo-game-state": JSON.stringify({
       partidaId: 7,
       numerosCantados: [1, 2, 3],
       historialLista: [3, 2, 1],
@@ -37,7 +37,7 @@ test('carga el estado guardado desde localStorage', () => {
   assert.equal(state.ultimoNumero, 3);
 });
 
-test('guarda el estado actual en localStorage', () => {
+test("guarda el estado actual en localStorage", () => {
   const storage = createStorage();
   globalThis.localStorage = storage;
 
@@ -48,10 +48,13 @@ test('guarda el estado actual en localStorage', () => {
     ultimoNumero: 20,
   });
 
-  assert.equal(storage.getItem('bingo-game-state'), JSON.stringify({
-    partidaId: 4,
-    numerosCantados: [10, 20],
-    historialLista: [20, 10],
-    ultimoNumero: 20,
-  }));
+  assert.equal(
+    storage.getItem("bingo-game-state"),
+    JSON.stringify({
+      partidaId: 4,
+      numerosCantados: [10, 20],
+      historialLista: [20, 10],
+      ultimoNumero: 20,
+    }),
+  );
 });
