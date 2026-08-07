@@ -2,7 +2,7 @@ const { contextBridge } = require('electron');
 
 contextBridge.exposeInMainWorld('electron', {
   env: {
-    // Retorna true si está en desarrollo local, false si corre desde el .exe
-    isDev: process.defaultApp || /[\\/]electron-prebuilt[\\/]/.test(process.execPath) || /[\\/]electron[\\/]/.test(process.execPath)
+    // Retorna true si es desarrollo local, false si corre empaquetado desde el .exe
+    isDev: !process.isPackaged
   }
 });

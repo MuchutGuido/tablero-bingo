@@ -1,6 +1,8 @@
 {
   "name": "bingo-web",
-  "version": "0.1.1",
+  "author": "Guido Muchut",
+  "description": "Aplicación de juego de Bingo",
+  "version": "0.1.4",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -10,7 +12,8 @@
     "lint": "eslint",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
     "electron:prod": "npm run build && concurrently \"npm run start\" \"electron .\"",
-    "dist": "npm run build && npx electron-builder --win"
+    "dist": "npm run build && npx electron-builder --win",
+    "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
     "next": "16.2.10",
@@ -19,7 +22,6 @@
     "react-hot-toast": "^2.6.0"
   },
   "devDependencies": {
-    "@electron/rebuild": "^4.2.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -36,10 +38,9 @@
     "productName": "Bingo",
     "files": [
       "electron/**/*",
-      ".next/**/*",
+      "out/**/*",
       "public/**/*",
       "package.json",
-      "node_modules/next/**/*",
       "src/app/favicon.ico"
     ],
     "directories": {
