@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bingo Web",
-  description: "Bingo interactivo con tablero en vivo y modo claro/oscuro.",
+  title: "Bingo",
+  description: "Bingo interactivo con tablero en vivo y modo claro/oscuro."
 };
 
 export default function RootLayout({
