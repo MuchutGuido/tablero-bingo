@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import Tablero from "@/components/Tablero";
 import ListaUltimos from "@/components/ListaUltimos";
+import { loadPersistedGameState, persistGameState } from "@/lib/juegoStorage";
 
 export default function JuegoPage() {
   const [partidaId, setPartidaId] = useState(1);
@@ -23,6 +24,14 @@ export default function JuegoPage() {
   }, []);
 
   useEffect(() => {
+    const persistedState = loadPersistedGameState();
+    setPartidaId(persistedState.partidaId);
+    setNumerosCantados(new Set(persistedState.numerosCantados));
+    setHistorialLista(persistedState.historialLista);
+    setUltimoNumero(persistedState.ultimoNumero);
+  }, []);
+
+  useEffect(() => {
     if (theme === "dark") {
       document.documentElement.classList.add("theme-dark");
     } else {
@@ -30,6 +39,15 @@ export default function JuegoPage() {
     }
     window.localStorage.setItem("bingo-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    persistGameState({
+      partidaId,
+      numerosCantados: Array.from(numerosCantados),
+      historialLista,
+      ultimoNumero,
+    });
+  }, [partidaId, numerosCantados, historialLista, ultimoNumero]);
 
   const toggleTheme = () =>
     setTheme((current) => (current === "dark" ? "light" : "dark"));
@@ -49,21 +67,13 @@ export default function JuegoPage() {
     const nuevoOrden = historialLista.length + 1;
 
     try {
-      const respuesta = await fetch("/api/numero", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ partidaId, numero: num, orden: nuevoOrden }),
-      });
-
-      if (!respuesta.ok) throw new Error("Error al guardar en BD");
-
-      setNumerosCantados(new Set([...numerosCantados, num]));
-      setHistorialLista([num, ...historialLista]);
+      setNumerosCantados((actual) => new Set([...actual, num]));
+      setHistorialLista((actual) => [num, ...actual]);
       setUltimoNumero(num);
       toast.success(`Número ${String(num).padStart(2, "0")} agregado`);
     } catch (error) {
       console.error(error);
-      toast.error("No se pudo conectar con la base de datos.");
+      toast.error("No se pudo guardar el estado local.");
     }
   };
 
