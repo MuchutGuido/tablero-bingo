@@ -19,7 +19,7 @@ El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada númer
 - Next.js 16 (con Turbopack)
 - React 19
 - CSS global moderno
-- SQLite con `better-sqlite3` para persistencia local
+- Persistencia local en navegador con `localStorage`
 - Electron 26 & Electron Builder (para distribución de escritorio)
 
 ## 🧩 Estructura del proyecto
@@ -29,7 +29,7 @@ El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada númer
 - `src/components/ListaUltimos.jsx` - Panel de ingreso e historial de números.
 - `src/app/api/numero/route.js` - API para guardar números de bingo.
 - `src/app/globals.css` - Estilos globales y temas.
-- `src/lib/db.js` - Configuración de la base de datos SQLite.
+- `src/lib/juegoStorage.mjs` - Persistencia local del estado del juego.
 - `electron/main.js` - Archivo principal de configuración del ciclo de vida de Electron.
 
 ## 📦 Scripts disponibles
@@ -56,18 +56,10 @@ El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada númer
    ```
 3. Ingresa números del `00` al `99` y observa cómo se marcan en la ventana de Electron.
 
-## 🪟 Consideraciones para Windows (Módulos Nativos)
-
-Dado que el proyecto utiliza `better-sqlite3` (un módulo nativo escrito en C++), la compilación requiere herramientas específicas según el entorno de ejecución:
-
-1. **Permisos de Enlaces Simbólicos (Symlinks):** Al compilar el ejecutable final por primera vez con `npm run dist`, es recomendable correr la terminal como **Administrador** o tener activo el **Modo Desarrollador** en la configuración de Windows. Esto evita errores de descompresión en las herramientas internas de firmado.
-2. **Recompilación Automática:** El script `npm run dist` realiza automáticamente un puente de compilación: compila la base de datos para el Node de tu sistema (permitiendo que `next build` procese la app sin errores) y re-compila el binario inmediatamente después para hacerlo 100% compatible con el motor interno de Electron antes de sellar el `.exe`.
-
 ## 💡 Notas
 
 - El proyecto se ha simplificado para mantener solo la experiencia de juego.
-- La API de `numero` guarda el número en la base de datos SQLite embebida, la cual persiste localmente incluso cerrando la aplicación de escritorio.
-- Si deseas eliminar la dependencia de SQLite, se puede migrar a un almacenamiento en memoria con facilidad dentro de `src/lib/db.js`.
+- El estado de la partida se persiste en el navegador mediante `localStorage`, sin depender de módulos nativos ni bases de datos externas.
 
 ## 📌 Objetivo
 
