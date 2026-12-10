@@ -46,9 +46,13 @@ export function obtenerEstado() {
   return estadoActual;
 }
 
-/** Estado usado al prerenderizar y durante la hidratación. */
+/**
+ * Estado usado al prerenderizar y durante la hidratación: `null` = "todavía no se leyó".
+ * Así no se muestra un instante la pantalla de inicio antes de cargar el bingo guardado.
+ * @returns {EstadoJuego | null}
+ */
 export function obtenerEstadoServidor() {
-  return ESTADO_INICIAL;
+  return null;
 }
 
 /**

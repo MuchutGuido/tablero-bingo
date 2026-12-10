@@ -1,9 +1,11 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { ESTADO_INICIAL } from "./juego.mjs";
 import {
   STORAGE_KEY,
   guardarEstado,
   obtenerEstado,
+  obtenerEstadoServidor,
   recargarEstado,
   suscribir,
 } from "./juegoStorage.mjs";
@@ -28,7 +30,17 @@ function usarStorage(storage) {
 
 beforeEach(() => usarStorage(createStorage()));
 
-test("carga el estado guardado, incluido el formato anterior", () => {
+const BINGO = {
+  nombre: "Bingo Club",
+  fecha: null,
+  terminado: false,
+  partidaId: 4,
+  historial: [20, 10],
+  inicioPartida: null,
+  partidasJugadas: [],
+};
+
+test("carga el estado guardado y migra el formato anterior", () => {
   usarStorage(
     createStorage({
       [STORAGE_KEY]: JSON.stringify({
@@ -40,16 +52,24 @@ test("carga el estado guardado, incluido el formato anterior", () => {
     }),
   );
 
-  assert.deepEqual(obtenerEstado(), { partidaId: 7, historial: [3, 2, 1] });
+  const estado = obtenerEstado();
+  assert.equal(estado.nombre, "Bingo");
+  assert.equal(estado.partidaId, 7);
+  assert.deepEqual(estado.historial, [3, 2, 1]);
 });
 
-test("devuelve el estado inicial si lo guardado está corrupto", () => {
+test("sin nada guardado, o si está corrupto, devuelve el estado inicial (sin bingo)", () => {
+  assert.equal(obtenerEstado(), ESTADO_INICIAL);
   usarStorage(createStorage({ [STORAGE_KEY]: "{no es json" }));
-  assert.deepEqual(obtenerEstado(), { partidaId: 1, historial: [] });
+  assert.equal(obtenerEstado(), ESTADO_INICIAL);
 });
 
 test("obtenerEstado devuelve la misma referencia mientras no haya cambios", () => {
   assert.equal(obtenerEstado(), obtenerEstado());
+});
+
+test("durante la hidratación el estado es null (todavía no se leyó)", () => {
+  assert.equal(obtenerEstadoServidor(), null);
 });
 
 test("guardarEstado persiste y notifica a los suscriptores", () => {
@@ -58,17 +78,14 @@ test("guardarEstado persiste y notifica a los suscriptores", () => {
   let llamadas = 0;
   const desuscribir = suscribir(() => llamadas++);
 
-  guardarEstado({ partidaId: 4, historial: [20, 10] });
+  guardarEstado(BINGO);
 
   assert.equal(llamadas, 1);
-  assert.deepEqual(obtenerEstado(), { partidaId: 4, historial: [20, 10] });
-  assert.equal(
-    storage.getItem(STORAGE_KEY),
-    JSON.stringify({ partidaId: 4, historial: [20, 10] }),
-  );
+  assert.deepEqual(obtenerEstado(), BINGO);
+  assert.deepEqual(JSON.parse(storage.getItem(STORAGE_KEY)), BINGO);
 
   desuscribir();
-  guardarEstado({ partidaId: 5, historial: [] });
+  guardarEstado({ ...BINGO, partidaId: 5, historial: [] });
   assert.equal(llamadas, 1);
 });
 
@@ -80,6 +97,6 @@ test("si localStorage falla al escribir, el estado igual se actualiza en memoria
     },
   });
 
-  guardarEstado({ partidaId: 2, historial: [9] });
-  assert.deepEqual(obtenerEstado(), { partidaId: 2, historial: [9] });
+  guardarEstado(BINGO);
+  assert.deepEqual(obtenerEstado(), BINGO);
 });

@@ -437,7 +437,9 @@ a {
   filter: brightness(1.08);
 }
 
-.confirm-dialog {
+/* ---------- Modal (<dialog>) ---------- */
+
+.modal {
   margin: auto;
   padding: 0;
   border: 1px solid var(--border);
@@ -445,34 +447,445 @@ a {
   background: var(--surface);
   color: var(--foreground);
   box-shadow: var(--shadow);
-  width: min(420px, calc(100% - 32px));
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
 }
 
-.confirm-dialog::backdrop {
+.modal--ancho {
+  width: min(640px, calc(100% - 32px));
+}
+
+.modal::backdrop {
   background: rgba(2, 6, 23, 0.55);
   backdrop-filter: blur(2px);
 }
 
-.confirm-dialog__content {
+.modal__content {
   display: grid;
   gap: 12px;
   padding: 22px;
 }
 
-.confirm-dialog__title {
+.modal__title {
   font-size: 1.15rem;
 }
 
-.confirm-dialog__message {
+.modal__message {
   color: var(--muted);
   line-height: 1.45;
 }
 
-.confirm-dialog__actions {
+.modal__actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
+}
+
+/* ---------- Encabezado del operador y menú ---------- */
+
+.bingo-title {
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu__trigger {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 0.65rem;
+}
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 230px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.menu__item {
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.menu__item--danger {
+  color: var(--danger);
+}
+
+.button-link {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Formularios ---------- */
+
+.bingo-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.field__optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.field__input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--foreground);
+}
+
+.field__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field__error {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+/* ---------- Inicio y resumen del bingo ---------- */
+
+.inicio-bingo,
+.resumen-bingo {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 34px);
+}
+
+.inicio-bingo__panel,
+.resumen-bingo__panel {
+  display: grid;
+  gap: 10px;
+  width: min(560px, 100%);
+  padding: 28px;
+}
+
+.resumen-bingo__panel {
+  width: min(640px, 100%);
+}
+
+.inicio-bingo__title,
+.resumen-bingo__title {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Partidas jugadas ---------- */
+
+.partidas-lista {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.partidas-lista__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.partidas-lista__numero {
+  font-weight: 700;
+}
+
+.partidas-lista__detalle {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.tablero-compacto {
+  /* Que el tablero, el título y el orden de salida entren juntos en pantallas bajas. */
+  width: min(100%, 52vh);
+  justify-self: center;
+}
+
+.tablero-compacto .bingo-board {
+  gap: 4px;
+}
+
+.tablero-compacto .bingo-cell {
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.tablero-compacto .bingo-cell:hover {
+  transform: none;
+}
+
+.orden-salida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.orden-salida li {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.orden-salida__posicion {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* ---------- Visor (pantalla para el proyector) ---------- */
+
+.visor {
+  /* Lado del tablero: lo que deja libre el alto (padding + encabezado + separación), sin pasar el 62% del ancho. */
+  --visor-tablero: min(83vh, 62vw);
+  display: grid;
+  grid-template-rows: 9vh minmax(0, 1fr);
+  gap: 2vh;
+  height: 100vh;
+  padding: 2.5vh 2.5vw;
+  overflow: hidden;
+}
+
+.visor__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vw;
+  min-width: 0;
+}
+
+.visor__titulo {
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(1.5rem, 5.5vh, 4.5rem);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visor__partida {
+  color: var(--accent-strong);
+  font-size: clamp(1.25rem, 5vh, 4rem);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.visor__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--visor-tablero);
+  gap: 2.5vw;
+  min-height: 0;
+}
+
+.visor__lateral {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5vh;
+  min-width: 0;
+  padding: 2vh 1.5vw;
+  border: 1px solid var(--border);
+  border-radius: 3vh;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.visor__etiqueta {
+  color: var(--muted);
+  font-size: clamp(0.9rem, 2.4vh, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.visor__ultimo {
+  color: var(--accent-strong);
+  font-size: min(32vh, 18vw);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  animation: visor-entrada 0.7s ease-out;
+}
+
+@keyframes visor-entrada {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.visor__contador {
+  color: var(--muted);
+  font-size: clamp(1rem, 2.6vh, 2rem);
+}
+
+.visor__anteriores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1vh 1vw;
+  width: 100%;
+  list-style: none;
+}
+
+.visor__anteriores li {
+  padding: 0.6vh 0;
+  border: 1px solid var(--border);
+  border-radius: 1.5vh;
+  background: var(--surface-soft);
+  font-size: clamp(1.2rem, 5vh, 4rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+.visor__tablero {
+  width: var(--visor-tablero);
+  height: var(--visor-tablero);
+  align-self: center;
+}
+
+.visor__tablero .bingo-board {
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: calc(var(--visor-tablero) * 0.009);
+  height: 100%;
+}
+
+.visor__tablero .bingo-cell {
+  aspect-ratio: auto;
+  border-radius: calc(var(--visor-tablero) * 0.016);
+  font-size: calc(var(--visor-tablero) * 0.045);
+}
+
+.visor__tablero .bingo-cell:hover {
+  transform: none;
+}
+
+.visor--mensaje {
+  grid-template-rows: none;
+  place-content: center;
+  gap: 3vh;
+  text-align: center;
+}
+
+.visor__espera {
+  color: var(--muted);
+  font-size: clamp(1.5rem, 6vh, 4rem);
+  font-weight: 700;
+}
+
+.visor__fullscreen {
+  /* Abajo a la izquierda, dentro del espacio libre del panel lateral: a la derecha tapaba el 99. */
+  position: fixed;
+  left: 4vw;
+  bottom: 4vh;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+
+/* En pantalla completa el botón solo aparece al pasar el mouse, para no ensuciar la proyección. */
+.visor__fullscreen--discreto {
+  opacity: 0;
+}
+
+.visor__fullscreen:hover,
+.visor__fullscreen:focus-visible {
+  opacity: 1;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .visor {
+    --visor-tablero: min(94vw, 55vh);
+  }
+
+  .visor__cuerpo {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .visor__tablero {
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visor__ultimo,
+  .bingo-cell--last {
+    animation: none;
+  }
 }
 
 .toast-undo {

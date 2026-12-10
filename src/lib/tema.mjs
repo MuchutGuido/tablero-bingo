@@ -32,10 +32,23 @@ export function cambiarTema(tema) {
   for (const callback of suscriptores) callback();
 }
 
+/**
+ * Si el tema cambia en otra ventana (por ejemplo, el operador lo cambia y el visor está
+ * abierto en el proyector), se aplica también acá.
+ * @param {StorageEvent} evento
+ */
+function alCambiarOtraVentana(evento) {
+  if (evento.key !== TEMA_STORAGE_KEY) return;
+  document.documentElement.classList.toggle(CLASE_OSCURO, evento.newValue === "dark");
+  for (const callback of suscriptores) callback();
+}
+
 /** @param {() => void} callback */
 export function suscribirTema(callback) {
   suscriptores.add(callback);
+  if (suscriptores.size === 1) window.addEventListener("storage", alCambiarOtraVentana);
   return () => {
     suscriptores.delete(callback);
+    if (suscriptores.size === 0) window.removeEventListener("storage", alCambiarOtraVentana);
   };
 }
