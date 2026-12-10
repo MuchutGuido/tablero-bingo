@@ -27,7 +27,7 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 ### General
 - Tema claro/oscuro: respeta la preferencia del sistema, recuerda la elección y no parpadea al cargar.
 - Todo se guarda en el navegador (`localStorage`): sobrevive a recargas y cierres.
-- **Escritorio (Windows)**: ejecutable portable con Electron.
+- **Escritorio (Windows)**: instalador con Electron. El visor se abre como segunda ventana, lista para arrastrar al proyector.
 
 ## 🚀 Tecnologías
 
@@ -51,7 +51,7 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 - `src/lib/tema.mjs` - Tema claro/oscuro.
 - `src/lib/hooks.js` - Hooks de React para el estado, el tema, la vista y la pantalla completa.
 - `src/app/globals.css` - Estilos globales y temas.
-- `electron/main.js` - Proceso principal de Electron.
+- `electron/main.js` - Proceso principal de Electron: sirve el build desde `app://bingo/`, abre el visor como ventana y bloquea la navegación fuera de la app.
 
 ## 📦 Scripts disponibles
 
@@ -63,7 +63,10 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 
 ### Escritorio (Electron)
 - `npm run electron:dev` - Next.js en desarrollo junto con la ventana de Electron.
-- `npm run dist` - Genera un `.exe` portable en `dist_electron/`.
+- `npm run electron:preview` - Genera el build y lo abre en Electron, igual que la app instalada.
+- `npm run dist` - Genera el instalador `dist_electron/Bingo-Setup-<versión>.exe`.
+
+El instalador no está firmado: Windows SmartScreen muestra un aviso la primera vez ("Más información" → "Ejecutar de todas formas"). Los datos de la app quedan en `%APPDATA%\Bingo` y se conservan al actualizar o desinstalar.
 
 ## 🧪 Uso local
 
@@ -80,5 +83,6 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 ## 💡 Notas
 
 - No hay backend ni base de datos: todo el estado vive en el navegador. El operador y el visor tienen que estar abiertos **en el mismo navegador y la misma computadora** para sincronizarse.
-- El visor es la misma página con `#visor` en la URL (y no una ruta `/visor`) porque el `assetPrefix` relativo que necesita el build para `file://` rompe las rutas anidadas.
+- El visor es la misma página con `#visor` en la URL (y no una ruta `/visor`) porque el `assetPrefix` relativo del build rompe las rutas anidadas.
+- En Windows, `next.config.ts` fija `turbopack.root` con la unidad en mayúscula: si `next dev` arranca desde `d:\` (terminal de VS Code, Git Bash), Turbopack entra en un bucle que deja la CPU al máximo.
 - Las partidas guardadas con versiones anteriores (sin nombre de bingo) se migran solas: la partida en curso pasa a un bingo llamado "Bingo".
