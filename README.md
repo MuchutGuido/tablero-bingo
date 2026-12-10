@@ -1,48 +1,50 @@
 # Bingo Web
 
-Bingo Web es una aplicación de bingo interactiva construida con **Next.js 16** y **React 19**, adaptada para funcionar tanto en entorno web como en una aplicación de escritorio nativa mediante **Electron**.
+Bingo Web es una aplicación de bingo interactiva construida con **Next.js 16** y **React 19**. Se publica como sitio estático (`output: "export"`) y también puede empaquetarse como aplicación de escritorio con **Electron**.
 
-El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada número ingresado se marca al instante en el tablero y el historial muestra los últimos números cantados.
+El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada número ingresado se marca al instante en el tablero y el panel lateral muestra los últimos siete números cantados.
 
 ## ✨ Características principales
 
-- Tablero de bingo 10x10 con estado visual de números marcados.
-- Ingreso de números manual.
-- Historial de números recientes y lista completa de números cantados.
-- Tema claro/oscuro con persistencia en el navegador.
-- Diseño moderno y módulo único del juego.
-- Persistencia de números a través de la API local `/api/numero`.
-- **Soporte nativo para Escritorio (Windows)** con empaquetado portable.
+- Tablero de bingo 10x10 con el último número destacado.
+- Ingreso manual de números, validado (solo `00` a `99`, sin repetidos).
+- Últimos siete números cantados y botón para eliminar el último.
+- Confirmación antes de **Limpiar partida** o **Nueva partida**, y botón **Deshacer** en el aviso posterior (también al eliminar el último número).
+- Tema claro/oscuro: respeta la preferencia del sistema y recuerda la elección, sin parpadeo al cargar.
+- La partida se guarda en el navegador (`localStorage`): sobrevive a recargas y se sincroniza entre pestañas del mismo navegador.
+- **Escritorio (Windows)**: ejecutable portable con Electron.
 
 ## 🚀 Tecnologías
 
-- Next.js 16 (con Turbopack)
-- React 19
-- CSS global moderno
-- Persistencia local en navegador con `localStorage`
-- Electron 26 & Electron Builder (para distribución de escritorio)
+- Next.js 16 (Turbopack, exportación estática)
+- React 19 (`useSyncExternalStore` para el estado persistido)
+- CSS global con variables para los temas
+- Electron y Electron Builder (distribución de escritorio)
 
 ## 🧩 Estructura del proyecto
 
-- `src/app/page.tsx` - Página principal del juego de bingo.
-- `src/components/Tablero.jsx` - Componente del tablero 10x10.
-- `src/components/ListaUltimos.jsx` - Panel de ingreso e historial de números.
-- `src/app/api/numero/route.js` - API para guardar números de bingo.
+- `src/app/page.tsx` - Página principal: conecta la lógica del juego con la interfaz.
+- `src/app/layout.tsx` - Layout raíz; incluye el script que aplica el tema antes del primer pintado.
+- `src/components/Tablero.jsx` - Tablero 10x10.
+- `src/components/ListaUltimos.jsx` - Ingreso de números y últimos cantados.
+- `src/components/ConfirmDialog.jsx` - Diálogo de confirmación (`<dialog>` nativo).
+- `src/lib/juego.mjs` - Lógica pura del juego (validación, agregar, eliminar, nueva partida).
+- `src/lib/juegoStorage.mjs` - Store persistido en `localStorage`.
+- `src/lib/tema.mjs` - Tema claro/oscuro.
 - `src/app/globals.css` - Estilos globales y temas.
-- `src/lib/juegoStorage.mjs` - Persistencia local del estado del juego.
-- `electron/main.js` - Archivo principal de configuración del ciclo de vida de Electron.
+- `electron/main.js` - Proceso principal de Electron.
 
 ## 📦 Scripts disponibles
 
-### Entorno Web (Next.js)
-- `npm run dev` - Inicia el servidor de desarrollo web en `http://localhost:3000`.
-- `npm run build` - Construye la app web optimizada para producción.
-- `npm start` - Inicia la app web compilada en modo producción.
+### Web
+- `npm run dev` - Servidor de desarrollo en `http://localhost:3000`.
+- `npm run build` - Genera el sitio estático en `out/`.
+- `npm test` - Ejecuta los tests de `src/**/*.test.mjs` con `node:test`.
+- `npm run lint` - Revisa el código con ESLint.
 
-### Entorno de Escritorio (Electron)
-- `npm run electron:dev` - Lanza Next.js en desarrollo junto con la ventana nativa de Electron conectada en tiempo real.
-- `npm run electron:prod` - Compila la app web y levanta el entorno de producción local simulando el comportamiento del instalable.
-- `npm run dist` - **Empaqueta la aplicación completa.** Ejecuta una recompilación cruzada de binarios nativos para resolver incompatibilidades de Node/Electron y genera un ejecutable `.exe` independiente de tipo **Portable** en la carpeta `dist_electron/`.
+### Escritorio (Electron)
+- `npm run electron:dev` - Next.js en desarrollo junto con la ventana de Electron.
+- `npm run dist` - Genera un `.exe` portable en `dist_electron/`.
 
 ## 🧪 Uso local
 
@@ -50,17 +52,13 @@ El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada númer
    ```bash
    npm install
    ```
-2. Ejecuta el proyecto para desarrollo en Escritorio:
+2. Ejecuta el proyecto:
    ```bash
-   npm run electron:dev
+   npm run dev
    ```
-3. Ingresa números del `00` al `99` y observa cómo se marcan en la ventana de Electron.
+3. Ingresa números del `00` al `99` y observa cómo se marcan en el tablero.
 
 ## 💡 Notas
 
-- El proyecto se ha simplificado para mantener solo la experiencia de juego.
-- El estado de la partida se persiste en el navegador mediante `localStorage`, sin depender de módulos nativos ni bases de datos externas.
-
-## 📌 Objetivo
-
-Este proyecto está pensado para ser una base limpia, multiplataforma y funcional de bingo, con un tablero interactivo y un estilo pulido que puede escalarse a más funcionalidades si se desea.
+- No hay backend ni base de datos: todo el estado vive en el navegador.
+- Las partidas guardadas con versiones anteriores (formato con `historialLista`) se migran automáticamente al cargar.

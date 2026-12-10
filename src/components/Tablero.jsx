@@ -1,10 +1,11 @@
 'use client';
+import { formatearNumero } from '@/lib/juego.mjs';
 
 export default function Tablero({ numerosCantados, ultimoNumero }) {
   return (
     <div className="bingo-board" aria-label="Tablero de bingo con números del 00 al 99">
-      {Array.from({ length: 100 }).map((_, index) => {
-        const numeroFormateado = String(index).padStart(2, '0');
+      {Array.from({ length: 100 }, (_, index) => {
+        const numeroFormateado = formatearNumero(index);
         const marcado = numerosCantados.has(index);
         const esUltimo = marcado && ultimoNumero === index;
 

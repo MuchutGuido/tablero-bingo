@@ -1,24 +1,35 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { formatearNumero } from '@/lib/juego.mjs';
+
+const CANTIDAD_RECIENTES = 7;
 
 export default function ListaUltimos({ partidaId, historialLista, onAgregarNumero, onEliminarUltimo }) {
   const [inputNumero, setInputNumero] = useState('');
+  const inputRef = useRef(null);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const trimmed = inputNumero.trim();
-    if (!trimmed) return;
+    if (!inputNumero) return;
 
-    onAgregarNumero(trimmed);
-    setInputNumero('');
+    if (onAgregarNumero(inputNumero)) {
+      setInputNumero('');
+    } else {
+      // Si hubo error, dejamos el texto seleccionado para que el próximo dígito lo reemplace.
+      inputRef.current?.select();
+    }
+    inputRef.current?.focus();
   };
 
+  const cantidad = historialLista.length;
+
   return (
-    
     <div className="bingo-sidebar">
       <div className="status-row status-row--sidebar">
         <span className="status-chip">Partida #{partidaId}</span>
-        <span className="status-chip">{historialLista.length} números cantados</span>
+        <span className="status-chip">
+          {cantidad} {cantidad === 1 ? 'número cantado' : 'números cantados'}
+        </span>
       </div>
 
       <div className="bingo-panel input-card">
@@ -26,11 +37,15 @@ export default function ListaUltimos({ partidaId, historialLista, onAgregarNumer
         <form onSubmit={handleSubmit}>
           <div className="input-row">
             <input
-              type="number"
-              min="0"
-              max="99"
+              ref={inputRef}
+              type="text"
+              inputMode="numeric"
+              pattern="\d{1,2}"
+              maxLength={2}
+              autoComplete="off"
               value={inputNumero}
-              onChange={(event) => setInputNumero(event.target.value)}
+              // Solo dígitos, máximo dos: descarta "-", ".", "e", espacios, etc.
+              onChange={(event) => setInputNumero(event.target.value.replace(/\D/g, '').slice(0, 2))}
               placeholder="00 - 99"
               className="input-number"
               aria-label="Número de bingo"
@@ -45,7 +60,7 @@ export default function ListaUltimos({ partidaId, historialLista, onAgregarNumer
       <div className="bingo-panel">
         <div className="panel-header-row">
           <p className="panel-title">Últimos números</p>
-          {historialLista.length > 0 ? (
+          {cantidad > 0 ? (
             <button
               type="button"
               className="button-delete"
@@ -64,8 +79,8 @@ export default function ListaUltimos({ partidaId, historialLista, onAgregarNumer
           ) : null}
         </div>
 
-        <div className="recent-numbers" aria-label="Últimos siete números cantados">
-          {Array.from({ length: 7 }).map((_, index) => {
+        <div className="recent-numbers" aria-label={`Últimos ${CANTIDAD_RECIENTES} números cantados`}>
+          {Array.from({ length: CANTIDAD_RECIENTES }, (_, index) => {
             const numero = historialLista[index];
             const esReciente = index === 0 && numero !== undefined;
 
@@ -74,26 +89,11 @@ export default function ListaUltimos({ partidaId, historialLista, onAgregarNumer
                 key={index}
                 className={`recent-slot ${esReciente ? 'recent-slot--active' : ''}`}
               >
-                {numero !== undefined ? String(numero).padStart(2, '0') : '\u200B'}
+                {numero !== undefined ? formatearNumero(numero) : '​'}
               </div>
             );
           })}
         </div>
-
-        {/* <div className="history-list" aria-label="Historial de números cantados">
-          {historialLista.length > 0 ? (
-            historialLista.map((numero, index) => (
-              <div key={index} className="history-item">
-                <span>{String(numero).padStart(2, '0')}</span>
-                <span>{index === 0 ? 'Nuevo' : `${index + 1}°`}</span>
-              </div>
-            ))
-          ) : (
-            <p className="history-empty">
-              Aún no hay números cantados. Ingresa uno para comenzar el juego.
-            </p>
-          )}
-        </div> */}
       </div>
     </div>
   );

@@ -1,132 +1,173 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactElement } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import Tablero from "@/components/Tablero";
 import ListaUltimos from "@/components/ListaUltimos";
-import { loadPersistedGameState, persistGameState } from "@/lib/juegoStorage";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import {
+  agregarNumero,
+  eliminarUltimo,
+  formatearNumero,
+  limpiarPartida,
+  nuevaPartida,
+  parsearEntrada,
+} from "@/lib/juego.mjs";
+import {
+  guardarEstado,
+  obtenerEstado,
+  obtenerEstadoServidor,
+  suscribir,
+} from "@/lib/juegoStorage.mjs";
+import {
+  cambiarTema,
+  obtenerTema,
+  obtenerTemaServidor,
+  suscribirTema,
+} from "@/lib/tema.mjs";
+
+type EstadoJuego = ReturnType<typeof obtenerEstado>;
+type Confirmacion = "limpiar" | "nueva" | null;
+
+const TOAST_DESHACER = "deshacer";
+
+const iconoPapelera = (
+  <svg
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="#ef4444"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18" />
+    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+  </svg>
+);
+
+/** Muestra un aviso con botón "Deshacer" que restaura `estadoPrevio`. */
+function avisarConDeshacer(
+  mensaje: string,
+  estadoPrevio: EstadoJuego,
+  icono?: ReactElement | string,
+) {
+  toast(
+    (t) => (
+      <span className="toast-undo">
+        <span>{mensaje}</span>
+        <button
+          type="button"
+          className="toast-undo__button"
+          onClick={() => {
+            guardarEstado(estadoPrevio);
+            toast.dismiss(t.id);
+            toast.success("Cambio deshecho");
+          }}
+        >
+          Deshacer
+        </button>
+      </span>
+    ),
+    { id: TOAST_DESHACER, duration: 8000, icon: icono ?? "✅" },
+  );
+}
 
 export default function JuegoPage() {
-  const [partidaId, setPartidaId] = useState(1);
-  const [numerosCantados, setNumerosCantados] = useState<Set<number>>(
-    new Set(),
+  const estado = useSyncExternalStore(
+    suscribir,
+    obtenerEstado,
+    obtenerEstadoServidor,
   );
-  const [historialLista, setHistorialLista] = useState<number[]>([]);
-  const [ultimoNumero, setUltimoNumero] = useState<number | null>(null);
-  const [theme, setTheme] = useState("light");
+  const tema = useSyncExternalStore(
+    suscribirTema,
+    obtenerTema,
+    obtenerTemaServidor,
+  );
+  const [confirmacion, setConfirmacion] = useState<Confirmacion>(null);
 
-  useEffect(() => {
-    const savedTheme = window.localStorage.getItem("bingo-theme");
-    const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)")
-      .matches
-      ? "dark"
-      : "light";
-    setTheme(savedTheme ?? preferredTheme);
-  }, []);
+  const { partidaId, historial } = estado;
+  const numerosCantados = useMemo(() => new Set(historial), [historial]);
+  const ultimoNumero = historial[0] ?? null;
 
-  useEffect(() => {
-    const persistedState = loadPersistedGameState();
-    setPartidaId(persistedState.partidaId);
-    setNumerosCantados(new Set(persistedState.numerosCantados));
-    setHistorialLista(persistedState.historialLista);
-    setUltimoNumero(persistedState.ultimoNumero);
-  }, []);
-
-  useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("theme-dark");
-    } else {
-      document.documentElement.classList.remove("theme-dark");
-    }
-    window.localStorage.setItem("bingo-theme", theme);
-  }, [theme]);
-
-  useEffect(() => {
-    persistGameState({
-      partidaId,
-      numerosCantados: Array.from(numerosCantados),
-      historialLista,
-      ultimoNumero,
-    });
-  }, [partidaId, numerosCantados, historialLista, ultimoNumero]);
-
-  const toggleTheme = () =>
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
-
-  const controlarNuevoNumero = async (nuevoNumeroTexto: string) => {
-    const num = parseInt(nuevoNumeroTexto, 10);
-    if (isNaN(num) || num < 0 || num > 99) {
-      toast.error("Número inválido. Debe estar entre 00 y 99.");
-      return;
+  const controlarNuevoNumero = (texto: string): boolean => {
+    const entrada = parsearEntrada(texto);
+    if (!entrada.ok) {
+      toast.error(entrada.error);
+      return false;
     }
 
-    if (numerosCantados.has(num)) {
-      toast.error("Ese número ya salió en esta partida.");
-      return;
+    const resultado = agregarNumero(estado, entrada.numero);
+    if (!resultado.ok) {
+      toast.error(resultado.error);
+      return false;
     }
 
-    const nuevoOrden = historialLista.length + 1;
-
-    try {
-      setNumerosCantados((actual) => new Set([...actual, num]));
-      setHistorialLista((actual) => [num, ...actual]);
-      setUltimoNumero(num);
-      toast.success(`Número ${String(num).padStart(2, "0")} agregado`);
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudo guardar el estado local.");
-    }
+    // Un "Deshacer" pendiente ya no aplica: restauraría un estado sin este número.
+    toast.dismiss(TOAST_DESHACER);
+    guardarEstado(resultado.estado);
+    toast.success(`Número ${formatearNumero(entrada.numero)} agregado`);
+    return true;
   };
 
   const eliminarUltimoNumero = () => {
-    if (historialLista.length === 0) {
-      toast.error("No hay números para eliminar.");
+    const resultado = eliminarUltimo(estado);
+    if (!resultado.ok) {
+      toast.error(resultado.error);
       return;
     }
 
-    const [eliminado, ...resto] = historialLista;
-    const nuevosCantados = new Set(numerosCantados);
-    nuevosCantados.delete(eliminado);
-
-    setNumerosCantados(nuevosCantados);
-    setHistorialLista(resto);
-    setUltimoNumero(resto[0] ?? null);
-    toast(`Número ${String(eliminado).padStart(2, "0")} eliminado`, {
-      icon: (
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="#ef4444"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M3 6h18" />
-          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-          <path d="M10 11v6" />
-          <path d="M14 11v6" />
-        </svg>
-      ),
-    });
+    guardarEstado(resultado.estado);
+    avisarConDeshacer(
+      `Número ${formatearNumero(resultado.eliminado)} eliminado`,
+      estado,
+      iconoPapelera,
+    );
   };
 
-  const limpiarPartida = () => {
-    setNumerosCantados(new Set());
-    setHistorialLista([]);
-    setUltimoNumero(null);
-    toast.success("Partida limpiada");
+  const confirmarLimpiar = () => {
+    if (historial.length === 0) {
+      toast("La partida ya está vacía.");
+      return;
+    }
+    setConfirmacion("limpiar");
   };
 
-  const nuevaPartida = () => {
-    const siguiente = partidaId + 1;
-    setPartidaId(siguiente);
-    setNumerosCantados(new Set());
-    setHistorialLista([]);
-    setUltimoNumero(null);
-    toast.success(`Partida nueva #${siguiente}`);
+  const confirmarNueva = () => {
+    // Sin números cantados no hay nada que perder: no hace falta confirmar.
+    if (historial.length === 0) {
+      ejecutarNuevaPartida();
+      return;
+    }
+    setConfirmacion("nueva");
   };
+
+  const ejecutarLimpiar = () => {
+    guardarEstado(limpiarPartida(estado));
+    avisarConDeshacer("Partida limpiada", estado);
+  };
+
+  const ejecutarNuevaPartida = () => {
+    const siguiente = nuevaPartida(estado);
+    guardarEstado(siguiente);
+    avisarConDeshacer(`Partida nueva #${siguiente.partidaId}`, estado);
+  };
+
+  const aceptarConfirmacion = () => {
+    if (confirmacion === "limpiar") ejecutarLimpiar();
+    if (confirmacion === "nueva") ejecutarNuevaPartida();
+    setConfirmacion(null);
+  };
+
+  const cantidad = historial.length;
+  const textoBorrado =
+    cantidad === 1
+      ? "Se va a borrar el número cantado"
+      : `Se van a borrar los ${cantidad} números cantados`;
 
   return (
     <main className="bingo-shell">
@@ -144,23 +185,23 @@ export default function JuegoPage() {
             <button
               type="button"
               className="button-secondary"
-              onClick={limpiarPartida}
+              onClick={confirmarLimpiar}
             >
               Limpiar partida
             </button>
             <button
               type="button"
               className="button-primary"
-              onClick={nuevaPartida}
+              onClick={confirmarNueva}
             >
               Nueva partida
             </button>
             <button
               type="button"
               className="theme-toggle"
-              onClick={toggleTheme}
+              onClick={() => cambiarTema(tema === "dark" ? "light" : "dark")}
             >
-              {theme === "dark" ? "Modo claro" : "Modo oscuro"}
+              {tema === "dark" ? "Modo claro" : "Modo oscuro"}
             </button>
           </div>
         </div>
@@ -177,15 +218,27 @@ export default function JuegoPage() {
         <aside className="bingo-panel bingo-panel--side">
           <ListaUltimos
             partidaId={partidaId}
-            historialLista={historialLista}
+            historialLista={historial}
             onAgregarNumero={controlarNuevoNumero}
             onEliminarUltimo={eliminarUltimoNumero}
           />
         </aside>
       </section>
 
+      <ConfirmDialog
+        abierto={confirmacion !== null}
+        titulo={
+          confirmacion === "nueva" ? "¿Empezar una partida nueva?" : "¿Limpiar la partida?"
+        }
+        mensaje={`${textoBorrado} de la partida #${partidaId}. Vas a poder deshacerlo durante unos segundos.`}
+        textoConfirmar={confirmacion === "nueva" ? "Nueva partida" : "Limpiar"}
+        onConfirmar={aceptarConfirmacion}
+        onCancelar={() => setConfirmacion(null)}
+      />
+
       <Toaster
-        position="top-right"
+        // Abajo al centro: arriba a la derecha tapaba los botones del encabezado.
+        position="bottom-center"
         toastOptions={{
           style: {
             borderRadius: "18px",
