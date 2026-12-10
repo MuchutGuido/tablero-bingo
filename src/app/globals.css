@@ -601,6 +601,7 @@ a {
 .resumen-bingo {
   display: grid;
   place-items: center;
+  align-content: center;
   min-height: calc(100vh - 34px);
 }
 
@@ -614,6 +615,18 @@ a {
 
 .resumen-bingo__panel {
   width: min(640px, 100%);
+}
+
+.inicio-bingo__descarga {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.inicio-bingo__descarga a {
+  color: var(--accent-strong);
+  font-weight: 700;
 }
 
 .inicio-bingo__title,
