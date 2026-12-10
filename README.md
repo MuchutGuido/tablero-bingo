@@ -1,36 +1,55 @@
 # Bingo Web
 
-Bingo Web es una aplicación de bingo interactiva construida con **Next.js 16** y **React 19**. Se publica como sitio estático (`output: "export"`) y también puede empaquetarse como aplicación de escritorio con **Electron**.
+Bingo Web es una aplicación para que instituciones (clubes, escuelas, asociaciones) lleven el tablero de sus bingos. Está construida con **Next.js 16** y **React 19**, se publica como sitio estático (`output: "export"`) y también puede empaquetarse como aplicación de escritorio con **Electron**.
 
-El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada número ingresado se marca al instante en el tablero y el panel lateral muestra los últimos siete números cantados.
+Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene un nombre y se juega en varias **partidas**, numeradas desde la #1. Una persona carga los números en la notebook y el **visor** los muestra en grande en el proyector.
 
 ## ✨ Características principales
 
-- Tablero de bingo 10x10 con el último número destacado.
-- Ingreso manual de números, validado (solo `00` a `99`, sin repetidos).
-- Últimos siete números cantados y botón para eliminar el último.
-- Confirmación antes de **Limpiar partida** o **Nueva partida**, y botón **Deshacer** en el aviso posterior (también al eliminar el último número).
-- Tema claro/oscuro: respeta la preferencia del sistema y recuerda la elección, sin parpadeo al cargar.
-- La partida se guarda en el navegador (`localStorage`): sobrevive a recargas y se sincroniza entre pestañas del mismo navegador.
+### Bingo y partidas
+- Pantalla de inicio para crear el bingo: nombre (obligatorio) y fecha (opcional). Arranca en la partida #1.
+- **Nueva partida** guarda la partida actual en el historial del bingo y pasa a la siguiente.
+- **Partidas jugadas**: se puede ver cada una (tablero y orden de salida) para verificar reclamos.
+- **Terminar bingo** muestra un resumen con todas las partidas; desde ahí se empieza uno nuevo.
+- Nombre y fecha editables durante el bingo.
+
+### Carga de números
+- Tablero 10x10 (`00` a `99`) con el último número destacado y los últimos siete cantados.
+- Ingreso validado: solo `00` a `99`, sin repetidos en la misma partida.
+- Confirmación antes de las acciones que borran o cierran algo, y botón **Deshacer** en el aviso posterior.
+
+### Visor para el proyector
+- Botón **Abrir visor**: abre una segunda ventana (`index.html#visor`) para arrastrar al proyector.
+- Muestra el nombre del bingo, la partida, el último número en grande, los anteriores y el tablero.
+- Se actualiza solo cuando el operador carga números, cambia de partida o de tema (sincronización por `localStorage`, sin servidor).
+- Botón de pantalla completa, que en ese modo solo aparece al pasar el mouse.
+
+### General
+- Tema claro/oscuro: respeta la preferencia del sistema, recuerda la elección y no parpadea al cargar.
+- Todo se guarda en el navegador (`localStorage`): sobrevive a recargas y cierres.
 - **Escritorio (Windows)**: ejecutable portable con Electron.
 
 ## 🚀 Tecnologías
 
 - Next.js 16 (Turbopack, exportación estática)
-- React 19 (`useSyncExternalStore` para el estado persistido)
+- React 19 (`useSyncExternalStore` para el estado persistido, el tema y la vista)
 - CSS global con variables para los temas
 - Electron y Electron Builder (distribución de escritorio)
 
 ## 🧩 Estructura del proyecto
 
-- `src/app/page.tsx` - Página principal: conecta la lógica del juego con la interfaz.
+- `src/app/page.tsx` - Página única: elige la vista (operador o visor) y la pantalla (inicio, juego o resumen).
 - `src/app/layout.tsx` - Layout raíz; incluye el script que aplica el tema antes del primer pintado.
-- `src/components/Tablero.jsx` - Tablero 10x10.
-- `src/components/ListaUltimos.jsx` - Ingreso de números y últimos cantados.
-- `src/components/ConfirmDialog.jsx` - Diálogo de confirmación (`<dialog>` nativo).
-- `src/lib/juego.mjs` - Lógica pura del juego (validación, agregar, eliminar, nueva partida).
-- `src/lib/juegoStorage.mjs` - Store persistido en `localStorage`.
+- `src/components/Operador.jsx` - Pantalla de quien carga los números.
+- `src/components/Visor.jsx` - Pantalla para el proyector (solo lectura).
+- `src/components/InicioBingo.jsx`, `ResumenBingo.jsx`, `BingoForm.jsx` - Crear, editar y cerrar un bingo.
+- `src/components/Tablero.jsx`, `ListaUltimos.jsx` - Tablero 10x10, ingreso y últimos números.
+- `src/components/PartidasJugadas.jsx`, `PartidaDetalle.jsx` - Historial de partidas del bingo.
+- `src/components/Modal.jsx`, `ConfirmDialog.jsx`, `MenuAcciones.jsx`, `Avisos.jsx` - Piezas de interfaz reutilizables.
+- `src/lib/juego.mjs` - Lógica pura del juego (bingo, partidas, validaciones, migración de datos viejos).
+- `src/lib/juegoStorage.mjs` - Store persistido en `localStorage`, sincronizado entre ventanas.
 - `src/lib/tema.mjs` - Tema claro/oscuro.
+- `src/lib/hooks.js` - Hooks de React para el estado, el tema, la vista y la pantalla completa.
 - `src/app/globals.css` - Estilos globales y temas.
 - `electron/main.js` - Proceso principal de Electron.
 
@@ -56,9 +75,10 @@ El proyecto contiene un tablero 10x10 con números del `00` al `99`. Cada númer
    ```bash
    npm run dev
    ```
-3. Ingresa números del `00` al `99` y observa cómo se marcan en el tablero.
+3. Crea un bingo, ingresa números del `00` al `99` y abre el visor para ver la pantalla del proyector.
 
 ## 💡 Notas
 
-- No hay backend ni base de datos: todo el estado vive en el navegador.
-- Las partidas guardadas con versiones anteriores (formato con `historialLista`) se migran automáticamente al cargar.
+- No hay backend ni base de datos: todo el estado vive en el navegador. El operador y el visor tienen que estar abiertos **en el mismo navegador y la misma computadora** para sincronizarse.
+- El visor es la misma página con `#visor` en la URL (y no una ruta `/visor`) porque el `assetPrefix` relativo que necesita el build para `file://` rompe las rutas anidadas.
+- Las partidas guardadas con versiones anteriores (sin nombre de bingo) se migran solas: la partida en curso pasa a un bingo llamado "Bingo".
