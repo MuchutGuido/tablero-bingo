@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { obtenerEstado, obtenerEstadoServidor, suscribir } from "./juegoStorage.mjs";
 import { obtenerTema, obtenerTemaServidor, suscribirTema } from "./tema.mjs";
+import { hayVisorAbierto, suscribirVisores } from "./canalVisor.mjs";
 
 /** Estado del juego, o `null` mientras se hidrata la página. */
 export function useEstadoJuego() {
@@ -52,4 +53,11 @@ export function usePantallaCompleta() {
     () => document.fullscreenElement !== null,
     () => false,
   );
+}
+
+// --- Visor abierto ---------------------------------------------------------------------------
+
+/** `true` mientras haya al menos una ventana del visor abierta. */
+export function useVisorAbierto() {
+  return useSyncExternalStore(suscribirVisores, hayVisorAbierto, () => false);
 }

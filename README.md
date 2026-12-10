@@ -49,6 +49,8 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 - `src/lib/juego.mjs` - Lógica pura del juego (bingo, partidas, validaciones, migración de datos viejos).
 - `src/lib/juegoStorage.mjs` - Store persistido en `localStorage`, sincronizado entre ventanas.
 - `src/lib/tema.mjs` - Tema claro/oscuro.
+- `src/lib/canalVisor.mjs` - Canal (`BroadcastChannel`) entre operador y visor: saber si el visor está abierto y cerrarlo.
+- `src/lib/escritorio.mjs` - Enlace de descarga de la app de escritorio.
 - `src/lib/hooks.js` - Hooks de React para el estado, el tema, la vista y la pantalla completa.
 - `src/app/globals.css` - Estilos globales y temas.
 - `electron/main.js` - Proceso principal de Electron: sirve el build desde `app://bingo/`, abre el visor como ventana y bloquea la navegación fuera de la app.

@@ -25,13 +25,15 @@ import {
 } from '@/lib/juego.mjs';
 import { guardarEstado } from '@/lib/juegoStorage.mjs';
 import { cambiarTema } from '@/lib/tema.mjs';
-import { urlVisor, useTema } from '@/lib/hooks';
+import { urlVisor, useTema, useVisorAbierto } from '@/lib/hooks';
+import { cerrarVisores } from '@/lib/canalVisor.mjs';
 
 const VENTANA_VISOR = 'bingo-visor';
 
 /** Pantalla principal de quien carga los números durante un bingo en curso. */
 export default function Operador({ estado }) {
   const tema = useTema();
+  const visorAbierto = useVisorAbierto();
   // "limpiar" | "nueva" | "terminar" | null
   const [confirmacion, setConfirmacion] = useState(null);
   const [editando, setEditando] = useState(false);
@@ -123,6 +125,13 @@ export default function Operador({ estado }) {
     toast.success('Datos del bingo actualizados');
   };
 
+  const cerrarVisor = async () => {
+    const cerrado = await cerrarVisores();
+    if (!cerrado) {
+      toast.error('El navegador no deja cerrar el visor desde acá. Cerrá su pestaña o ventana manualmente.');
+    }
+  };
+
   const abrirVisor = () => {
     const ventana = window.open(urlVisor(), VENTANA_VISOR, 'popup,width=1280,height=720');
     if (ventana) {
@@ -171,8 +180,12 @@ export default function Operador({ estado }) {
           <button type="button" className="button-secondary" onClick={() => setVerPartidas(true)}>
             Partidas jugadas ({partidasJugadas.length})
           </button>
-          <button type="button" className="button-secondary" onClick={abrirVisor}>
-            Abrir visor
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={visorAbierto ? cerrarVisor : abrirVisor}
+          >
+            {visorAbierto ? 'Cerrar visor' : 'Abrir visor'}
           </button>
           <button type="button" className="button-primary" onClick={pedirNuevaPartida}>
             Nueva partida
