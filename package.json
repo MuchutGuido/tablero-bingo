@@ -11,10 +11,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.mjs\"",
-    "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
-    "electron:prod": "npm run build && concurrently \"npm run start\" \"electron .\"",
-    "dist": "npm run build && npx electron-builder --win",
-    "postinstall": "electron-builder install-app-deps"
+    "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:3000 && electron . --dev\"",
+    "dist": "next build && electron-builder --win",
+    "electron:preview": "next build && electron ."
   },
   "dependencies": {
     "next": "16.2.10",
@@ -27,8 +26,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "concurrently": "^8.2.0",
-    "electron": "^26.4.0",
-    "electron-builder": "^24.7.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "typescript": "^5",
@@ -40,19 +39,28 @@
     "files": [
       "electron/**/*",
       "out/**/*",
-      "public/**/*",
       "package.json",
-      "src/app/favicon.ico"
+      "!node_modules/**/*"
     ],
     "directories": {
       "output": "dist_electron"
     },
-    "asar": true,
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "compression": "maximum",
     "win": {
       "icon": "src/app/favicon.ico",
       "target": [
-        "portable"
+        "nsis"
       ]
+    },
+    "nsis": {
+      "artifactName": "Bingo-Setup-${version}.${ext}",
+      "shortcutName": "Bingo",
+      "deleteAppDataOnUninstall": false
     }
   }
 }
