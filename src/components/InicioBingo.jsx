@@ -1,5 +1,6 @@
 'use client';
 import BingoForm from './BingoForm';
+import { URL_DESCARGA_WINDOWS, esAppEscritorio } from '../lib/escritorio.mjs';
 
 /** Pantalla que se muestra cuando no hay un bingo en curso. */
 export default function InicioBingo({ onCrear }) {
@@ -13,6 +14,13 @@ export default function InicioBingo({ onCrear }) {
         </p>
         <BingoForm textoEnviar="Comenzar bingo" onEnviar={onCrear} />
       </div>
+
+      {esAppEscritorio() ? null : (
+        <p className="inicio-bingo__descarga">
+          ¿Lo usás en una computadora con Windows?{' '}
+          <a href={URL_DESCARGA_WINDOWS} target="_blank" rel="noopener noreferrer">Descargá la app de escritorio</a>
+        </p>
+      )}
     </section>
   );
 }

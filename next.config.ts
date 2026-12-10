@@ -14,5 +14,11 @@ export default function nextConfig(phase: string): NextConfig {
     images: {
       unoptimized: true, // No hay servidor que optimice imágenes en un sitio estático.
     },
+    turbopack: {
+      // En Windows, si `next dev` arranca con la unidad en minúscula (d:\ en vez de D:\,
+      // como pasa en la terminal de VS Code o en Git Bash), Turbopack queda en un bucle:
+      // CPU al máximo, memoria creciendo y páginas que tardan minutos en cargar.
+      root: process.cwd().replace(/^[a-z]:/, (unidad) => unidad.toUpperCase()),
+    },
   };
 }
