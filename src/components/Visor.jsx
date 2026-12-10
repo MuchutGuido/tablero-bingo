@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Tablero from './Tablero';
 import { formatearNumero } from '@/lib/juego.mjs';
 import { usePantallaCompleta } from '@/lib/hooks';
+import { anunciarVisor } from '@/lib/canalVisor.mjs';
 
 const CANTIDAD_ANTERIORES = 8;
 
@@ -16,6 +17,9 @@ export default function Visor({ estado }) {
   useEffect(() => {
     document.title = estado.nombre ? `Visor · ${estado.nombre}` : 'Visor · Bingo';
   }, [estado.nombre]);
+
+  // Avisa al operador que el visor está abierto, y se cierra cuando él lo pide.
+  useEffect(() => anunciarVisor(), []);
 
   const alternarPantallaCompleta = () => {
     if (document.fullscreenElement) {
