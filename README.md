@@ -64,7 +64,15 @@ Cada **bingo** (el evento, por ejemplo "Bingo Aniversario Club Atlético") tiene
 ### Escritorio (Electron)
 - `npm run electron:dev` - Next.js en desarrollo junto con la ventana de Electron.
 - `npm run electron:preview` - Genera el build y lo abre en Electron, igual que la app instalada.
-- `npm run dist` - Genera el instalador `dist_electron/Bingo-Setup-<versión>.exe`.
+- `npm run dist` - Genera el instalador `dist_electron/Bingo-Setup.exe`.
+
+### Publicar una versión del instalador
+La web ofrece la descarga (pantalla de inicio y menú "⋯") con un enlace al **último release de GitHub**, así que cada release tiene que incluir el instalador:
+
+1. Subir `version` en `package.json` y mergear a `master`.
+2. Crear el tag (`git tag -a vX.Y.Z -m "..."` y `git push origin vX.Y.Z`).
+3. Generar el instalador desde `master` con `npm run dist`.
+4. En GitHub, **Releases → Draft a new release**, elegir el tag y adjuntar `dist_electron/Bingo-Setup.exe` **sin cambiarle el nombre**.
 
 El instalador no está firmado: Windows SmartScreen muestra un aviso la primera vez ("Más información" → "Ejecutar de todas formas"). Los datos de la app quedan en `%APPDATA%\Bingo` y se conservan al actualizar o desinstalar.
 

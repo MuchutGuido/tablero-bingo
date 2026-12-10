@@ -7,6 +7,7 @@ import ConfirmDialog from './ConfirmDialog';
 import Modal from './Modal';
 import BingoForm from './BingoForm';
 import MenuAcciones from './MenuAcciones';
+import { URL_DESCARGA_WINDOWS, esAppEscritorio } from '../lib/escritorio.mjs';
 import PartidasJugadas from './PartidasJugadas';
 import PartidaDetalle from './PartidaDetalle';
 import { avisarConDeshacer, descartarDeshacer, iconoPapelera } from './Avisos';
@@ -184,6 +185,9 @@ export default function Operador({ estado }) {
                 texto: tema === 'dark' ? 'Modo claro' : 'Modo oscuro',
                 onClick: () => cambiarTema(tema === 'dark' ? 'light' : 'dark'),
               },
+              ...(esAppEscritorio()
+                ? []
+                : [{ texto: 'Descargar app para Windows', onClick: () => window.open(URL_DESCARGA_WINDOWS, '_blank', 'noopener') }]),
               { texto: 'Terminar bingo', onClick: () => setConfirmacion('terminar'), peligroso: true },
             ]}
           />

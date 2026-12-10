@@ -2,7 +2,7 @@
   "name": "bingo-web",
   "author": "Guido Muchut",
   "description": "Aplicación de juego de Bingo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -58,7 +58,7 @@
       ]
     },
     "nsis": {
-      "artifactName": "Bingo-Setup-${version}.${ext}",
+      "artifactName": "Bingo-Setup.${ext}",
       "shortcutName": "Bingo",
       "deleteAppDataOnUninstall": false
     }
