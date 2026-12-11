@@ -922,7 +922,84 @@ a {
   filter: brightness(0.97);
 }
 
-@media (max-width: 950px) {
+/* ---------- Operador: todo a la vista, sin scroll ---------- */
+
+@media (min-width: 801px) {
+  .operador {
+    --operador-ancho: min(1120px, 100vw - 24px);
+    display: grid;
+    /* Tope del tablero: el alto con el que las celdas quedan cuadradas. En ventanas más bajas se achica. */
+    grid-template-rows: auto minmax(0, calc((var(--operador-ancho) - 14px) * 0.604));
+    align-content: start;
+    /* Alto de la ventana menos el padding vertical de .bingo-shell. */
+    height: calc(100vh - 34px);
+    min-height: 526px;
+  }
+
+  .operador .bingo-grid-layout {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .operador .bingo-panel--main,
+  .operador .bingo-panel--side,
+  .operador .bingo-sidebar {
+    min-height: 0;
+  }
+
+  .operador .bingo-board {
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    align-content: stretch;
+    gap: clamp(4px, 1.2vh, 10px);
+    min-height: 0;
+  }
+
+  .operador .bingo-cell {
+    aspect-ratio: auto;
+    border-radius: clamp(8px, 2vh, 16px);
+    font-size: clamp(14px, 3.2vh, 25px);
+  }
+
+  .operador .bingo-sidebar {
+    flex: 1;
+  }
+
+  .operador .bingo-sidebar .status-row--sidebar {
+    margin-bottom: 0;
+  }
+
+  .operador .input-card {
+    gap: 0;
+  }
+
+  /* La lista de últimos números ocupa el alto que sobra en la columna. */
+  .operador .bingo-sidebar > .bingo-panel:last-child {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .operador .panel-header-row {
+    min-height: 36px;
+  }
+
+  .operador .recent-numbers {
+    flex: 1;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: clamp(4px, 1.2vh, 12px);
+    min-height: 0;
+  }
+
+  .operador .recent-slot {
+    min-height: 0;
+    border-radius: clamp(6px, 1.8vh, 14px);
+    font-size: clamp(0.8rem, 2.4vh, 1.1rem);
+    line-height: 1;
+  }
+}
+
+@media (max-width: 800px) {
   .bingo-grid-layout {
     grid-template-columns: 1fr;
   }

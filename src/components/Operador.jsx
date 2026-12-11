@@ -168,59 +168,61 @@ export default function Operador({ estado }) {
 
   return (
     <>
-      <header className="bingo-header">
-        <div className="header-info">
-          <h1 className="bingo-title">{nombre}</h1>
-          <p className="subtitle">
-            {fecha ? `${formatearFecha(fecha)} · ` : ''}Partida #{partidaId}
-          </p>
-        </div>
+      <div className="operador">
+        <header className="bingo-header">
+          <div className="header-info">
+            <h1 className="bingo-title">{nombre}</h1>
+            <p className="subtitle">
+              {fecha ? `${formatearFecha(fecha)} · ` : ''}Partida #{partidaId}
+            </p>
+          </div>
 
-        <div className="header-actions">
-          <button type="button" className="button-secondary" onClick={() => setVerPartidas(true)}>
-            Partidas jugadas ({partidasJugadas.length})
-          </button>
-          <button
-            type="button"
-            className="button-secondary"
-            onClick={visorAbierto ? cerrarVisor : abrirVisor}
-          >
-            {visorAbierto ? 'Cerrar visor' : 'Abrir visor'}
-          </button>
-          <button type="button" className="button-primary" onClick={pedirNuevaPartida}>
-            Nueva partida
-          </button>
-          <MenuAcciones
-            items={[
-              { texto: 'Editar nombre y fecha', onClick: () => setEditando(true) },
-              { texto: 'Limpiar partida actual', onClick: pedirLimpiar },
-              {
-                texto: tema === 'dark' ? 'Modo claro' : 'Modo oscuro',
-                onClick: () => cambiarTema(tema === 'dark' ? 'light' : 'dark'),
-              },
-              ...(esAppEscritorio()
-                ? []
-                : [{ texto: 'Descargar app para Windows', onClick: () => window.open(URL_DESCARGA_WINDOWS, '_blank', 'noopener') }]),
-              { texto: 'Terminar bingo', onClick: () => setConfirmacion('terminar'), peligroso: true },
-            ]}
-          />
-        </div>
-      </header>
+          <div className="header-actions">
+            <button type="button" className="button-secondary" onClick={() => setVerPartidas(true)}>
+              Partidas jugadas ({partidasJugadas.length})
+            </button>
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={visorAbierto ? cerrarVisor : abrirVisor}
+            >
+              {visorAbierto ? 'Cerrar visor' : 'Abrir visor'}
+            </button>
+            <button type="button" className="button-primary" onClick={pedirNuevaPartida}>
+              Nueva partida
+            </button>
+            <MenuAcciones
+              items={[
+                { texto: 'Editar nombre y fecha', onClick: () => setEditando(true) },
+                { texto: 'Limpiar partida actual', onClick: pedirLimpiar },
+                {
+                  texto: tema === 'dark' ? 'Modo claro' : 'Modo oscuro',
+                  onClick: () => cambiarTema(tema === 'dark' ? 'light' : 'dark'),
+                },
+                ...(esAppEscritorio()
+                  ? []
+                  : [{ texto: 'Descargar app para Windows', onClick: () => window.open(URL_DESCARGA_WINDOWS, '_blank', 'noopener') }]),
+                { texto: 'Terminar bingo', onClick: () => setConfirmacion('terminar'), peligroso: true },
+              ]}
+            />
+          </div>
+        </header>
 
-      <section className="bingo-grid-layout">
-        <div className="bingo-panel bingo-panel--main">
-          <Tablero numerosCantados={numerosCantados} ultimoNumero={ultimoNumero} />
-        </div>
+        <section className="bingo-grid-layout">
+          <div className="bingo-panel bingo-panel--main">
+            <Tablero numerosCantados={numerosCantados} ultimoNumero={ultimoNumero} />
+          </div>
 
-        <aside className="bingo-panel bingo-panel--side">
-          <ListaUltimos
-            partidaId={partidaId}
-            historialLista={historial}
-            onAgregarNumero={controlarNuevoNumero}
-            onEliminarUltimo={eliminarUltimoNumero}
-          />
-        </aside>
-      </section>
+          <aside className="bingo-panel bingo-panel--side">
+            <ListaUltimos
+              partidaId={partidaId}
+              historialLista={historial}
+              onAgregarNumero={controlarNuevoNumero}
+              onEliminarUltimo={eliminarUltimoNumero}
+            />
+          </aside>
+        </section>
+      </div>
 
       <ConfirmDialog
         abierto={confirmacionActual !== null}
